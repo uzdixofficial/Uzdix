@@ -28,7 +28,7 @@ before(async () => {
     });
   });
   await new Promise((resolve) => telegram.listen(0, '127.0.0.1', resolve));
-  app = createApp({ dataDir, telegramApi: `http://127.0.0.1:${telegram.address().port}` });
+  app = createApp({ dataDir, apiLimit: 100_000, telegramApi: `http://127.0.0.1:${telegram.address().port}` });
   await new Promise((resolve) => app.server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${app.server.address().port}`;
 
@@ -303,7 +303,7 @@ test('product links carry a preview, and search engines get a map', async () => 
   const map = await call('/sitemap.xml');
   assert.match(map.headers.get('content-type'), /xml/);
   assert.ok(map.data.includes(`${base}/p/${product.id}`));
-  assert.ok((await call('/robots.txt')).data.includes('Disallow: /admin'));
+  assert.match((await call('/robots.txt')).data, /Sitemap: .*\/sitemap\.xml/);
   const hidden = await call('/robots.txt', { headers: { 'X-Forwarded-Host': 'evil.example' } });
   assert.ok(!hidden.data.includes('evil'));
 });

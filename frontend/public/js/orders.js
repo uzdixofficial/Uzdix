@@ -2,7 +2,7 @@ import { html, icon, mount, paint, $, storage, randomId, busy, showFormError, to
 import { t, pick, money, dateTime } from './i18n.js';
 import { request, ApiError } from './api.js';
 import { state, loadCatalog } from './store.js';
-import { cartDetails, clearCart, totalsBlock } from './cart.js';
+import { cartDetails, cartItems, clearCart, totalsBlock, appliedCoupon, refreshCoupon, dropCoupon, couponBlock, submitCoupon } from './cart.js';
 
 const ORDERS_KEY = 'uzdix.orders';
 export const savedOrders = () => storage.get(ORDERS_KEY, []);
@@ -27,8 +27,6 @@ const checks = {
 const emptyDraft = () => ({ name: '', phone: '', governorate: '', address: '', notes: '' });
 let draft = emptyDraft();
 let attempt = { signature: '', id: '' };
-/** The accepted discount code, if any. The server prices it again when the order is placed. */
-let coupon = null;
 
 export const orderItemsList = (order) => html`<ul class="receipt-items">${order.items.map((i) => html`
   <li><img src="${i.image}" alt="">
@@ -48,9 +46,6 @@ export const customerBlock = (order) => html`<dl class="facts">
   <div><dt>${t('date')}</dt><dd>${dateTime(order.createdAt)}</dd></div>
 </dl>${order.masked ? html`<p class="muted">${t('maskedNote')}</p>` : ''}`;
 
-const cartItems = () => cartDetails().lines.map((l) => ({ productId: l.productId, size: l.size, color: l.color, quantity: l.qty }));
-const checkCoupon = async (code) => request('/api/coupons/check', { method: 'POST', body: { code, items: cartItems() } });
-
 export const orderTotals = (order) => totalsBlock({
   subtotal: order.subtotal, discount: order.discount, delivery: order.deliveryFee, total: order.total,
 });
@@ -64,18 +59,10 @@ export async function checkoutPage(view) {
     return;
   }
   // The cart may have changed since the code was entered.
-  let couponNote = '';
-  if (coupon) {
-    try { coupon = await checkCoupon(coupon.code); } catch (error) { coupon = null; couponNote = error.message; }
-  }
+  await refreshCoupon();
   const areas = state.settings.governorates;
   if (!areas.some((g) => g.code === draft.governorate)) draft.governorate = '';
-  const summary = () => totalsBlock(cartDetails({ governorate: draft.governorate, discount: coupon?.discount ?? 0 }));
-  const couponBlock = () => (coupon
-    ? html`<p class="coupon-on">${icon('ticket')}<span>${t('couponOn')} <bdi dir="ltr">${coupon.code}</bdi></span>
-        <button type="button" class="btn btn-quiet btn-small" data-coupon-remove>${t('remove')}</button></p>`
-    : html`<form class="coupon" novalidate><input name="coupon" dir="ltr" maxlength="20" autocomplete="off" placeholder="${t('couponCode')}" aria-label="${t('couponCode')}">
-        <button type="submit" class="btn btn-quiet">${t('apply')}</button><p class="form-error" role="alert">${couponNote}</p></form>`);
+  const summary = () => totalsBlock(cartDetails({ governorate: draft.governorate, discount: appliedCoupon()?.discount ?? 0 }));
   const field = (name, label, attrs, area = false) => html`<label class="field"><span>${label}</span>
     ${area ? html`<textarea name="${name}" rows="3" ${attrs}>${draft[name]}</textarea>`
       : html`<input name="${name}" value="${draft[name]}" ${attrs}>`}
@@ -122,24 +109,11 @@ export async function checkoutPage(view) {
   };
   aside.addEventListener('submit', (event) => {
     event.preventDefault();
-    const box = event.target;
-    const code = box.elements.coupon.value.trim();
-    if (!code) return;
-    busy($('button', box), async () => {
-      try {
-        coupon = await checkCoupon(code);
-        couponNote = '';
-        redrawSummary();
-        toast(t('couponApplied'));
-      } catch (error) {
-        if (!(error instanceof ApiError)) throw error;
-        showFormError(box, error);
-      }
-    });
+    submitCoupon(event.target, redrawSummary);
   });
   aside.addEventListener('click', (event) => {
     if (!event.target.closest('[data-coupon-remove]')) return;
-    coupon = null;
+    dropCoupon();
     redrawSummary();
   });
   const validate = (name) => {
@@ -166,14 +140,14 @@ export async function checkoutPage(view) {
     if (bad.length) { form.elements[bad[0]].focus(); return; }
     busy($('[type="submit"]', form), async () => {
       const items = cartItems();
-      const signature = JSON.stringify([items, draft, coupon?.code]);
+      const code = appliedCoupon()?.code;
+      const signature = JSON.stringify([items, draft, code]);
       // The same details reuse the same id, so retrying after a network error cannot duplicate the order.
       if (attempt.signature !== signature) attempt = { signature, id: randomId() };
       try {
-        const { order, receiptKey: key } = await request('/api/orders', { method: 'POST', body: { customer: draft, items, coupon: coupon?.code, requestId: attempt.id } });
+        const { order, receiptKey: key } = await request('/api/orders', { method: 'POST', body: { customer: draft, items, coupon: code, requestId: attempt.id } });
         rememberOrder(order.code, key);
         draft = emptyDraft();
-        coupon = null;
         attempt = { signature: '', id: '' };
         location.hash = `#/order/${order.code}?new`;
         clearCart();
@@ -182,8 +156,7 @@ export async function checkoutPage(view) {
         if (!(error instanceof ApiError)) throw error;
         showFormError(form, error);
         if (error.code?.startsWith('coupon_')) {
-          coupon = null;
-          couponNote = error.message;
+          dropCoupon(error.message);
           redrawSummary();
         }
         if (error.status === 409) toast(error.message, { type: 'error', action: { href: '#/cart', label: t('viewCart') } });

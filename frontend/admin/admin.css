@@ -6,7 +6,11 @@
 .dash-nav nav a { display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .4rem .75rem; border-radius: var(--radius-s); text-decoration: none; font-weight: 500; }
 .dash-nav nav a:hover { background: var(--surface-2); }
 .dash-nav nav a[aria-current="page"] { background: var(--brand); color: var(--on-brand); }
-.dash-nav .count { margin-inline-start: auto; }
+.dash-nav .count { margin-inline-start: auto; background: #d3261c; color: #fff; }
+#nav-toggle { position: relative; }
+#nav-toggle.has-alert::after { content: ""; position: absolute; top: 8px; inset-inline-end: 7px; width: 10px; height: 10px; border-radius: 50%; background: #d3261c; }
+#sound-button .icon { width: 18px; height: 18px; }
+#sound-button.sound-off { color: var(--muted); border-style: dashed; }
 .to-store { margin-top: auto; color: var(--muted); }
 .dash-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .5rem; padding: .6rem clamp(.75rem, 2.5vw, 2rem); background: var(--surface); border-bottom: 1px solid var(--line); }
 .who-am-i { display: grid; margin-inline-end: auto; line-height: 1.35; }
@@ -185,6 +189,11 @@ button.tile:hover { border-color: var(--brand); }
   .thread-head .back { display: inline-block; width: 100%; margin: 0; }
 }
 @media (max-width: 700px) {
+  #sound-button { padding-inline: .6rem; }
+  #sound-button span { font-size: .75rem; white-space: nowrap; }
+  .dash-top .who-am-i .muted { display: none; }
+  .dash-top .who-am-i { min-width: 0; overflow: hidden; }
+  .dash-top #logout { white-space: nowrap; padding-inline: .6rem; font-size: .8rem; }
   .editor .two, .editor .three { grid-template-columns: 1fr; }
   .color-row { grid-template-columns: 54px 1fr; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
   .ad-list li { grid-template-columns: 1fr; }
@@ -290,4 +299,9 @@ details.panel[open] > summary { margin-bottom: 1rem; }
   .invoice .totals { max-width: 260px; margin-inline-start: auto; margin-top: 10px; }
   .invoice-due { border: 2px solid #000; padding: 8px 12px; text-align: center; font-size: 13pt; }
   .invoice footer { display: flex; justify-content: center; gap: 18px; margin-top: 16px; font-size: 9pt; }
+}
+
+@media (max-width: 440px) {
+  /* Room for the sound button on narrow phones. */
+  .dash-top .who-am-i strong { display: none; }
 }

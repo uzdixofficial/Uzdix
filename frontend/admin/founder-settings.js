@@ -4,7 +4,7 @@ import { dateTime } from '/js/i18n.js';
 import { api, pageHead, report } from './common.js';
 
 const TABS = [['general', 'عام'], ['shipping', 'الشحن'], ['content', 'الصفحات والمقاسات'], ['notifications', 'الإشعارات'], ['backups', 'النسخ الاحتياطي']];
-const PAGE_NAMES = { about: 'مين إحنا', shipping: 'الشحن والتوصيل', returns: 'الاستبدال والاسترجاع', privacy: 'الخصوصية' };
+const PAGE_NAMES = { about: 'مين إحنا', shipping: 'الشحن والتوصيل', returns: 'الاستبدال والاسترجاع', privacy: 'الخصوصية', materials: 'الخامة والعناية (فاضية = مش ظاهرة للعملاء)' };
 const saveRow = (label = 'حفظ') => html`<p class="form-error" role="alert"></p><button type="submit" class="btn">${label}</button>`;
 
 /** Sends a form once per click and shows the server's message when something is wrong. */
@@ -126,7 +126,7 @@ const sections = {
   },
 
   async backups(view) {
-    const KINDS = { auto: 'تلقائية', manual: 'يدوية', 'before-restore': 'قبل استرجاع' };
+    const KINDS = { auto: 'تلقائية', manual: 'يدوية', 'before-restore': 'قبل استرجاع', 'before-reset': 'قبل مسح البيانات التجريبية' };
     const size = (bytes) => (bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`);
     const draw = ({ backups }) => mount(view, html`<div class="stack"><section class="panel">
         <div class="block-head"><h2>النسخ الاحتياطية</h2><button type="button" class="btn" data-backup>خد نسخة دلوقتي</button></div>

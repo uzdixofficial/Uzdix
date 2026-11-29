@@ -154,6 +154,23 @@ export function adminRoutes(router, { db, config }) {
     return out;
   }, { auth: {} });
 
+  // Small and frequent: what is waiting for staff, and the newest order and customer message.
+  router.get('/api/admin/alerts', ({ user }) => {
+    const has = (p) => user.permissions.includes(p);
+    const out = {};
+    if (has('orders')) {
+      out.orders = db.get(`SELECT COALESCE(MAX(id),0) AS latestId,
+        COALESCE(SUM(status = 'received' AND confirmed_at IS NULL),0) AS pending FROM orders`);
+    }
+    if (has('support')) {
+      out.support = {
+        unread: db.get('SELECT COUNT(*) AS n FROM conversations WHERE staff_unread > 0').n,
+        latestId: db.get("SELECT COALESCE(MAX(id),0) AS n FROM messages WHERE sender = 'customer'").n,
+      };
+    }
+    return out;
+  }, { auth: {} });
+
   // ───── Orders ─────
   router.get('/api/admin/orders', ({ query }) => {
     const status = query.get('status');

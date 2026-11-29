@@ -15,7 +15,20 @@ const TYPES = {
   '.ico': 'image/x-icon',
 };
 
-export function securityHeaders(res) {
+/** The address of the visitor, read from the proxy's headers only when there is a proxy to set them. */
+export function clientIp(config, req) {
+  if (config.onRailway && req.headers['x-real-ip']) return String(req.headers['x-real-ip']).trim();
+  if (config.trustProxy && req.headers['x-forwarded-for']) return String(req.headers['x-forwarded-for']).split(',').pop().trim();
+  return req.socket.remoteAddress ?? '';
+}
+
+/** True when the visitor reached the site over HTTPS (directly configured, or reported by the proxy). */
+export const isHttps = (config, req) => config.cookieSecure || ((config.trustProxy || config.onRailway)
+  && String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim() === 'https');
+
+export function securityHeaders(res, https = false) {
+  // Browsers that have seen this once keep using HTTPS for a year.
+  if (https) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   res.setHeader('Content-Security-Policy', [
     "default-src 'self'",
     "script-src 'self'",

@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const KEEP = { auto: 14, manual: 20 };
-export const BACKUP_NAME = /^(auto|manual|before-restore)-\d{8}-\d{9}$/;
+const KEEP = { auto: 14, manual: 20, 'before-reset': 5 };
+export const BACKUP_NAME = /^(auto|manual|before-restore|before-reset)-\d{8}-\d{9}$/;
 export const backupDir = (config) => path.join(config.dataDir, 'backups');
 
 const stamp = (date = new Date()) => date.toISOString().replace(/[-:.Z]/g, '').replace('T', '-');

@@ -1,6 +1,6 @@
 import { PERMISSIONS } from '../config.js';
 import { HttpError } from './errors.js';
-import { parseCookies } from './http.js';
+import { parseCookies, isHttps } from './http.js';
 import { randomToken, sha256, safeEqual } from './security.js';
 
 export const COOKIE = 'uzdix_session';
@@ -11,8 +11,8 @@ export function permissionsOf(user) {
 }
 
 export function createSessions(db, config) {
-  const cookie = (value, maxAge) =>
-    `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${config.cookieSecure ? '; Secure' : ''}`;
+  const cookie = (req, value, maxAge) =>
+    `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${isHttps(config, req) ? '; Secure' : ''}`;
 
   return {
     create(res, user, req, ip) {
@@ -24,8 +24,18 @@ export function createSessions(db, config) {
       db.run(`INSERT INTO sessions (token_hash,user_id,csrf_token,created_at,last_activity,last_seen,ip,user_agent)
               VALUES (?,?,?,?,?,?,?,?)`,
       sha256(token), user.id, csrf, time, time, time, ip, String(req.headers['user-agent'] ?? '').slice(0, 200));
-      res.setHeader('Set-Cookie', cookie(token, Math.floor(config.sessionMaxMs / 1000)));
+      res.setHeader('Set-Cookie', cookie(req, token, Math.floor(config.sessionMaxMs / 1000)));
       return csrf;
+    },
+
+    /** The id of the signed-in user, without counting this request as activity. */
+    peek(req) {
+      const token = parseCookies(req.headers.cookie)[COOKIE];
+      if (!token) return null;
+      const time = Date.now();
+      return db.get(`SELECT s.user_id FROM sessions s JOIN users u ON u.id = s.user_id
+                     WHERE s.token_hash = ? AND u.active = 1 AND s.created_at >= ? AND s.last_activity >= ?`,
+      sha256(token), time - config.sessionMaxMs, time - config.sessionIdleMs)?.user_id ?? null;
     },
 
     /** Returns the signed-in user for this request, or null. Expired sessions are removed. */
@@ -51,7 +61,7 @@ export function createSessions(db, config) {
     destroy(req, res) {
       const token = parseCookies(req.headers.cookie)[COOKIE];
       if (token) db.run('DELETE FROM sessions WHERE token_hash = ?', sha256(token));
-      res.setHeader('Set-Cookie', cookie('', 0));
+      res.setHeader('Set-Cookie', cookie(req, '', 0));
     },
 
     destroyForUser(userId, exceptHash = '') {

@@ -1,6 +1,7 @@
-import { html, icon, mount, storage, paint, toast, emptyState } from './ui.js';
+import { html, icon, mount, storage, paint, toast, emptyState, busy, showFormError, $ } from './ui.js';
 import { t, pick, money } from './i18n.js';
 import { state, findProduct, loadCatalog, variantStock, colorInStock } from './store.js';
+import { request, ApiError } from './api.js';
 
 const KEY = 'uzdix.cart';
 const MAX_PER_LINE = 10;
@@ -11,6 +12,10 @@ const read = () => {
   return Array.isArray(items) ? items.filter((i) => i && Number.isInteger(i.productId) && i.qty > 0) : [];
 };
 let items = read();
+/** The accepted discount code, shared by the cart and checkout. The server prices it again with the order. */
+let coupon = null;
+let couponNote = '';
+let couponCheck = 0;
 
 function save() {
   storage.set(KEY, items);
@@ -22,7 +27,7 @@ window.addEventListener('storage', (event) => {
 
 export const onCartChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 export const cartCount = () => items.reduce((sum, i) => sum + i.qty, 0);
-export const clearCart = () => { items = []; save(); };
+export const clearCart = () => { items = []; coupon = null; couponNote = ''; save(); };
 
 const same = (a, b) => a.productId === b.productId && a.size === b.size && a.color === b.color;
 const inCart = (line) => items.filter((i) => same(i, line)).reduce((s, i) => s + i.qty, 0);
@@ -66,6 +71,52 @@ export function cartDetails({ governorate = '', discount = 0 } = {}) {
   return { lines, subtotal, discount, delivery, total, valid: lines.length > 0 && lines.every((l) => l.ok) };
 }
 
+export const cartItems = () => cartDetails().lines.map((l) => ({ productId: l.productId, size: l.size, color: l.color, quantity: l.qty }));
+export const appliedCoupon = () => coupon;
+const checkCoupon = (code) => request('/api/coupons/check', { method: 'POST', body: { code, items: cartItems() } });
+
+export function dropCoupon(note = '') {
+  couponCheck += 1;
+  coupon = null;
+  couponNote = note;
+}
+
+/** Prices the code again after the cart changed. A slower, older answer is ignored. */
+export async function refreshCoupon() {
+  if (!coupon || !items.length) return;
+  couponCheck += 1;
+  const mine = couponCheck;
+  try {
+    const result = await checkCoupon(coupon.code);
+    if (mine === couponCheck) coupon = result;
+  } catch (error) {
+    if (mine === couponCheck) dropCoupon(error.message);
+  }
+}
+
+export const couponBlock = () => (coupon
+  ? html`<p class="coupon-on">${icon('ticket')}<span>${t('couponOn')} <bdi dir="ltr">${coupon.code}</bdi></span>
+      <button type="button" class="btn btn-quiet btn-small" data-coupon-remove>${t('remove')}</button></p>`
+  : html`<form class="coupon" novalidate><input name="coupon" dir="ltr" maxlength="20" autocomplete="off" placeholder="${t('couponCode')}" aria-label="${t('couponCode')}">
+      <button type="submit" class="btn btn-quiet">${t('apply')}</button><p class="form-error" role="alert">${couponNote}</p></form>`);
+
+export function submitCoupon(form, redraw) {
+  const code = form.elements.coupon.value.trim();
+  if (!code) return;
+  busy($('button', form), async () => {
+    couponCheck += 1;
+    try {
+      coupon = await checkCoupon(code);
+      couponNote = '';
+      redraw();
+      toast(t('couponApplied'));
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      showFormError(form, error);
+    }
+  });
+}
+
 export function totalsBlock({ subtotal, discount = 0, delivery, total }) {
   return html`<dl class="totals">
     <div><dt>${t('subtotal')}</dt><dd data-subtotal>${money(subtotal)}</dd></div>
@@ -91,8 +142,9 @@ function updateLine(index, changes) {
 
 export async function cartPage(view) {
   await loadCatalog({ force: true });
+  await refreshCoupon();
   const draw = () => {
-    const cart = cartDetails();
+    const cart = cartDetails({ discount: coupon?.discount ?? 0 });
     if (!cart.lines.length) {
       mount(view, emptyState(t('cartEmpty'), t('cartEmptyText'), { href: '#/products', label: t('shopNow') }));
       return;
@@ -129,6 +181,7 @@ export async function cartPage(view) {
         </ul>
         <aside class="panel summary">
           <h2>${t('orderSummary')}</h2>
+          <div data-coupon>${couponBlock()}</div>
           ${totalsBlock(cart)}
           ${freeFrom > 0 ? html`<p class="muted">${cart.subtotal >= freeFrom ? t('freeDone') : t('freeLeft', { n: money(freeFrom - cart.subtotal) })}</p>` : ''}
           ${cart.valid ? html`<a class="btn btn-block" href="#/checkout">${t('checkout')}</a>`
@@ -140,11 +193,18 @@ export async function cartPage(view) {
     if (focused) view.querySelector(`[data-focus="${focused}"]`)?.focus();
   };
 
+  let open = true;
   const onClick = (event) => {
     const index = Number(event.target.closest('[data-index]')?.dataset.index);
     const step = event.target.closest('[data-step]');
     if (step) updateLine(index, { qty: items[index].qty + Number(step.dataset.step) });
     else if (event.target.closest('[data-remove]')) { items.splice(index, 1); save(); }
+    else if (event.target.closest('[data-coupon-remove]')) { dropCoupon(); draw(); }
+  };
+  const onSubmit = (event) => {
+    if (!event.target.matches('form.coupon')) return;
+    event.preventDefault();
+    submitCoupon(event.target, () => { if (open) draw(); });
   };
   const onChange = (event) => {
     const field = event.target.dataset.field;
@@ -152,11 +212,17 @@ export async function cartPage(view) {
   };
   view.addEventListener('click', onClick);
   view.addEventListener('change', onChange);
-  const unsubscribe = onCartChange(draw);
+  view.addEventListener('submit', onSubmit);
+  const unsubscribe = onCartChange(() => {
+    draw();
+    if (coupon) refreshCoupon().then(() => { if (open) draw(); });
+  });
   draw();
   return () => {
+    open = false;
     unsubscribe();
     view.removeEventListener('click', onClick);
     view.removeEventListener('change', onChange);
+    view.removeEventListener('submit', onSubmit);
   };
 }

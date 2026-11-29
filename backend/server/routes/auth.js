@@ -64,15 +64,16 @@ export function authRoutes(router, { db, sessions, limiter }) {
   router.post('/api/auth/login', ({ body, req, res, ip }) => {
     const username = String(body.username ?? '').trim().slice(0, 60);
     const password = String(body.password ?? '').slice(0, 128);
-    const keys = [[`login:${ip}:${username.toLowerCase()}`, 5], [`login-ip:${ip}`, 20]];
-    if (keys.some(([key, max]) => limiter.blocked(key, max))) {
+    // Five failed attempts from one address in 15 minutes, whichever usernames were tried.
+    const attempts = `login:${ip}`;
+    if (limiter.blocked(attempts, 5)) {
       throw new HttpError(429, 'rate_limited', 'محاولات دخول كثيرة. انتظر 15 دقيقة ثم حاول مرة أخرى');
     }
     const user = db.get('SELECT * FROM users WHERE username = ?', username);
     // Hash even for unknown usernames so response time does not reveal which accounts exist.
     const ok = verifyPassword(password, user?.password_hash ?? DUMMY_HASH) && !!user && !!user.active;
     const reject = (code, message, details = '') => {
-      keys.forEach(([key]) => limiter.hit(key, WINDOW));
+      limiter.hit(attempts, WINDOW);
       writeLog(db, { ip, category: 'security', action: 'auth.failed', target: username, details });
       throw new HttpError(401, code, message);
     };
@@ -83,7 +84,7 @@ export function authRoutes(router, { db, sessions, limiter }) {
       if (!used) reject('bad_otp', 'رمز التحقق غير صحيح أو سبق استخدامه', 'رمز تحقق خاطئ');
       if (used === 'recovery') writeLog(db, { user, ip, category: 'security', action: 'auth.recovery_used' });
     }
-    limiter.clear(keys[0][0]);
+    limiter.clear(attempts);
     sessions.destroy(req, res);
     const csrf = sessions.create(res, user, req, ip);
     db.run('UPDATE users SET last_login_at = ? WHERE id = ?', now(), user.id);

@@ -216,6 +216,8 @@ export async function productPage(view, [id]) {
           <label class="qty">${t('quantity')}<select data-qty><option>1</option></select></label>
           <button type="button" class="btn btn-large" data-add>${t('addToCart')}</button>
         </div>
+        ${pick(state.settings.pages.materials) ? html`<details class="materials"><summary>${t('pageMaterials')}</summary>
+          <p class="prose">${pick(state.settings.pages.materials)}</p></details>` : ''}
         <ul class="assurances"><li>${icon('cash')}<span>${t('b1t')}</span></li><li>${icon('truck')}<span>${t('b2t')}</span></li>
           <li>${icon('swap')}<span><a href="#/page/returns">${t('pageReturns')}</a></span></li></ul>
       </div>

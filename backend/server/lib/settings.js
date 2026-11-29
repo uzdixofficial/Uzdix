@@ -27,7 +27,8 @@ export const DEFAULT_SETTINGS = {
 
 export function readSettings(db) {
   const stored = Object.fromEntries(db.all('SELECT key, value FROM settings').map((r) => [r.key, JSON.parse(r.value)]));
-  return { ...DEFAULT_SETTINGS, ...stored };
+  // Pages are merged one by one so a page added in an update appears next to the ones already edited.
+  return { ...DEFAULT_SETTINGS, ...stored, pages: { ...DEFAULT_SETTINGS.pages, ...stored.pages } };
 }
 
 export function writeSettings(db, values) {

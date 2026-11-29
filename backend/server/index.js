@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 const [major, minor] = process.versions.node.split('.').map(Number);
 if (major < 22 || (major === 22 && minor < 13)) {
   console.error(`Uzdix Store needs Node.js 22.13 or newer (found ${process.versions.node}). Download it from https://nodejs.org`);
@@ -18,6 +20,12 @@ server.on('error', (error) => {
 
 server.listen(config.port, config.host, () => {
   scheduleBackups(db, config);
+  // On Railway, anything outside a volume is erased by the next deployment.
+  const volume = process.env.RAILWAY_VOLUME_MOUNT_PATH;
+  if (config.onRailway && (!volume || path.relative(volume, path.resolve(config.dataDir)).startsWith('..'))) {
+    console.warn(`\n  WARNING: data is stored in ${config.dataDir}, which is not on a Railway volume.`
+      + '\n  It will be lost on the next deployment. Add a volume and point DATA_DIR at it.\n');
+  }
   const address = `http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`;
   console.log(`\n  Uzdix Store   ${address}\n  Dashboard   ${address}/admin/login\n`);
   if (founderCredentials) {

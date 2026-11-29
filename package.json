@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning backend/server/index.js",
     "restore": "node --disable-warning=ExperimentalWarning backend/scripts/restore-backup.js",
+    "reset-demo": "node --disable-warning=ExperimentalWarning backend/scripts/reset-demo.js",
     "reset-founder": "node --disable-warning=ExperimentalWarning backend/scripts/reset-founder.js",
-    "test": "node --disable-warning=ExperimentalWarning --test backend/tests/api.test.js backend/tests/features.test.js backend/tests/migration.test.js backend/tests/stock-summary.test.js"
+    "test": "node --disable-warning=ExperimentalWarning --test backend/tests/api.test.js backend/tests/features.test.js backend/tests/migration.test.js backend/tests/stock-summary.test.js backend/tests/security.test.js backend/tests/reset-demo.test.js"
   }
 }

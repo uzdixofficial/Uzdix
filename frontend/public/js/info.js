@@ -3,12 +3,12 @@ import { html, mount, emptyState } from './ui.js';
 import { t, pick } from './i18n.js';
 import { loadCatalog } from './store.js';
 
-const TITLES = { about: 'pageAbout', shipping: 'pageShipping', returns: 'pageReturns', privacy: 'pagePrivacy' };
+const TITLES = { about: 'pageAbout', shipping: 'pageShipping', returns: 'pageReturns', privacy: 'pagePrivacy', materials: 'pageMaterials' };
 
 export async function infoPage(view, [key]) {
   const { settings } = await loadCatalog();
   const text = Object.hasOwn(TITLES, key) ? pick(settings.pages[key]) : '';
-  if (!Object.hasOwn(TITLES, key)) {
+  if (!Object.hasOwn(TITLES, key) || !text) {
     mount(view, emptyState(t('notFound'), '', { href: '#/', label: t('backHome') }));
     return;
   }

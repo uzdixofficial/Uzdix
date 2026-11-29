@@ -6,7 +6,9 @@ import { request, ApiError } from './api.js';
 export const stars = (value) => html`<span class="stars" role="img" aria-label="${t('ratingOf', { n: value })}">${[1, 2, 3, 4, 5]
   .map((i) => html`<span class="${value >= i - 0.25 ? 'on' : value >= i - 0.75 ? 'half' : ''}">${icon('star')}</span>`)}</span>`;
 
-export const ratingLine = (product) => (product.rating
+// An average of one or two opinions says little, so the summary waits for a few.
+const MIN_RATINGS = 3;
+export const ratingLine = (product) => (product.rating?.count >= MIN_RATINGS
   ? html`<p class="rating">${stars(product.rating.average)}<strong>${product.rating.average}</strong><span class="muted">(${product.rating.count})</span></p>` : '');
 
 export async function showReviews(container, product) {

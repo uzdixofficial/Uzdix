@@ -8,7 +8,7 @@ export const ACTIONS = {
   'inventory.add': 'إضافة مخزون', 'inventory.remove': 'خصم من المخزون', 'inventory.set': 'جرد مخزون',
   'ad.create': 'إنشاء إعلان', 'ad.update': 'تعديل إعلان', 'ad.activate': 'تفعيل إعلان', 'ad.deactivate': 'إيقاف إعلان', 'ad.delete': 'حذف إعلان',
   'support.reply': 'رد على عميل', 'support.close': 'إغلاق محادثة', 'support.reopen': 'إعادة فتح محادثة',
-  'auth.login': 'تسجيل دخول', 'auth.logout': 'تسجيل خروج', 'auth.failed': 'محاولة دخول فاشلة', 'auth.password_changed': 'تغيير كلمة المرور', 'auth.founder_reset': 'إعادة تعيين حساب المؤسس',
+  'auth.login': 'تسجيل دخول', 'auth.logout': 'تسجيل خروج', 'auth.failed': 'محاولة دخول فاشلة', 'auth.password_changed': 'تغيير كلمة المرور', 'auth.founder_reset': 'إعادة تعيين حساب المؤسس', 'system.demo_reset': 'مسح البيانات التجريبية',
   'admin.create': 'إضافة مشرف', 'admin.update': 'تعديل مشرف', 'admin.delete': 'حذف مشرف', 'admin.signout': 'إنهاء جلسات مشرف',
   'settings.update': 'تعديل إعدادات الموقع',
   'order.confirm': 'تأكيد طلب', 'order.unconfirm': 'إلغاء تأكيد طلب', 'customer.block': 'حظر رقم', 'customer.unblock': 'إلغاء حظر رقم',

@@ -46,7 +46,7 @@ const dictionary = {
     sizeGuide: 'دليل المقاسات', chest: 'عرض الصدر', length: 'الطول', sleeve: 'طول الكم',
     notifyLink: 'مقاسك خلصان؟ بلّغني لما يتوفر', notifyTitle: 'بلّغني لما يتوفر', notifyMe: 'سجّل طلبي', notifyNote: 'هنستخدم رقمك بس عشان نبلغك بتوفر المقاس ده.', notifySaved: 'سجّلنا طلبك، هنبلغك أول ما يتوفر',
     share: 'مشاركة', linkCopied: 'اتنسخ رابط المنتج',
-    info: 'معلومات', pageAbout: 'مين إحنا', pageShipping: 'الشحن والتوصيل', pageReturns: 'الاستبدال والاسترجاع', pagePrivacy: 'الخصوصية', askUs: 'عندك سؤال؟ كلمنا', whatsapp: 'واتساب',
+    info: 'معلومات', pageAbout: 'مين إحنا', pageShipping: 'الشحن والتوصيل', pageReturns: 'الاستبدال والاسترجاع', pagePrivacy: 'الخصوصية', pageMaterials: 'الخامة والعناية', askUs: 'عندك سؤال؟ كلمنا', whatsapp: 'واتساب',
   },
   en: {
     home: 'Home', products: 'Products', offers: 'Offers', track: 'Track Order', support: 'Customer Service', cart: 'Cart',
@@ -93,7 +93,7 @@ const dictionary = {
     sizeGuide: 'Size guide', chest: 'Chest width', length: 'Length', sleeve: 'Sleeve',
     notifyLink: 'Size sold out? Tell me when it is back', notifyTitle: 'Back-in-stock alert', notifyMe: 'Save my request', notifyNote: 'We only use your number to tell you about this size.', notifySaved: 'Saved. We will contact you when it is back',
     share: 'Share', linkCopied: 'Product link copied',
-    info: 'Information', pageAbout: 'About us', pageShipping: 'Shipping', pageReturns: 'Returns & exchange', pagePrivacy: 'Privacy', askUs: 'Questions? Contact us', whatsapp: 'WhatsApp',
+    info: 'Information', pageAbout: 'About us', pageShipping: 'Shipping', pageReturns: 'Returns & exchange', pagePrivacy: 'Privacy', pageMaterials: 'Fabric & care', askUs: 'Questions? Contact us', whatsapp: 'WhatsApp',
   },
 };
 

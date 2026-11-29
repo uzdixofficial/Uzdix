@@ -1,5 +1,5 @@
 import { $, $$, html, icon, mount, spinner } from './ui.js';
-import { t, lang, setLanguage, translatePage } from './i18n.js';
+import { t, pick, lang, setLanguage, translatePage } from './i18n.js';
 import { loadCatalog } from './store.js';
 import { cartCount, onCartChange, cartPage } from './cart.js';
 import { productsPage, productPage, offersPage } from './products.js';
@@ -102,6 +102,7 @@ async function drawFooter() {
     const { settings } = await loadCatalog();
     $('#announcement').textContent = settings.announcement;
     $('#announcement').hidden = !settings.announcement;
+    $('#materials-link').hidden = !pick(settings.pages.materials);
     const { contactPhone: phone, contactEmail: email, contactAddress: address, whatsapp } = settings;
     mount($('#contact-list'), [
       phone && html`<li><a href="tel:${phone.replace(/[^\d+]/g, '')}"><bdi dir="ltr">${phone}</bdi></a></li>`,

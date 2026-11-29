@@ -12,6 +12,7 @@ import { couponsPage } from './coupons.js';
 import { reviewsPage } from './reviews.js';
 import { reportsPage } from './reports.js';
 import { twoFactorPanel } from './account-security.js';
+import { startAlerts } from './alerts.js';
 
 document.documentElement.lang = 'ar';
 document.documentElement.dir = 'rtl';
@@ -157,6 +158,7 @@ $('#logout').addEventListener('click', (event) => busy(event.currentTarget, asyn
 
 let cleanup = null;
 let visit = 0;
+let checkAlerts;
 
 async function navigate() {
   const current = ++visit;
@@ -173,7 +175,7 @@ async function navigate() {
   if (session.user.mustChangePassword) {
     $('#menu').replaceChildren();
     mount(target, passwordForm({ forced: true }));
-    bindPasswordForm(target, () => { drawMenu(); location.hash = '#/overview'; navigate(); });
+    bindPasswordForm(target, () => { drawMenu(); checkAlerts?.(); location.hash = '#/overview'; navigate(); });
     return;
   }
 
@@ -202,19 +204,8 @@ async function navigate() {
 
 function drawMenu() {
   mount($('#menu'), allowed().map((p) => html`<a href="#/${p.path}" data-path="${p.path}">${icon(p.icon)}<span>${p.label}</span>
-    ${p.path === 'support' ? html`<span class="count" id="unread" hidden></span>` : ''}</a>`));
-}
-
-// Keeps the unread badge current and marks this staff member as online for customers.
-async function heartbeat() {
-  try {
-    const data = await api('/api/admin/overview', { background: true });
-    const badge = $('#unread');
-    if (badge) {
-      badge.textContent = data.support?.unread ?? 0;
-      badge.hidden = !data.support?.unread;
-    }
-  } catch { /* handled by the page in view */ }
+    ${p.path === 'orders' ? html`<span class="count" id="new-orders" title="طلبات في انتظار التأكيد" hidden></span>` : ''}
+    ${p.path === 'support' ? html`<span class="count" id="unread" title="محادثات غير مقروءة" hidden></span>` : ''}</a>`));
 }
 
 async function start() {
@@ -230,7 +221,7 @@ async function start() {
   if (!session.user.mustChangePassword) drawMenu();
   window.addEventListener('hashchange', navigate);
   await navigate();
-  heartbeat();
-  setInterval(heartbeat, 12_000);
+  // Also keeps this staff member shown as online to customers.
+  checkAlerts = startAlerts();
 }
 start();

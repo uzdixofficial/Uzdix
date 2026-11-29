@@ -1,5 +1,7 @@
 /** Starting text for the editable pages. The founder reviews and edits it from the dashboard. */
 export const DEFAULT_PAGES = {
+  // Left empty on purpose: only the founder knows the real fabric. Hidden from shoppers until filled in.
+  materials: { ar: '', en: '' },
   about: {
     ar: 'Uzdix براند مصري للهوديز.\n\nبنؤمن إن البساطة أوضح طريقة تعبّر بيها عن نفسك: قصّات مريحة، ألوان محسوبة، وتفاصيل هادية.',
     en: 'Uzdix is an Egyptian hoodie brand.\n\nWe believe simplicity is the clearest way to say who you are: relaxed cuts, considered colours and quiet details.',

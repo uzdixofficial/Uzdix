@@ -12,7 +12,7 @@ let founder;
 let admin;
 
 before(async () => {
-  app = createApp({ dataDir });
+  app = createApp({ dataDir, apiLimit: 100_000 });
   await new Promise((resolve) => app.server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${app.server.address().port}`;
 });
@@ -64,7 +64,7 @@ test('admin pages and APIs are closed to visitors', async () => {
   const page = await call('/admin');
   assert.equal(page.status, 302);
   assert.equal(page.headers.get('location'), '/admin/login');
-  for (const url of ['/admin/assets/admin.js', '/admin/assets/founder.js', '/api/admin/orders', '/api/admin/logs', '/api/founder/admins']) {
+  for (const url of ['/admin/assets/admin.js', '/admin/assets/founder.js', '/api/admin/orders', '/api/admin/logs', '/api/admin/alerts', '/admin/assets/alerts.js', '/api/founder/admins']) {
     assert.equal((await call(url)).status, 401, url);
   }
   for (const url of ['/admin/index.html', '/private/admin/admin.js', '/frontend/admin/admin.js', '/..%2fadmin/admin.js', '/%2e%2e/admin/index.html', '/..%2f..%2fbackend/server/config.js', '/..%2fserver/app.js', '/%2e%2e/%2e%2e/package.json', '/data/store.db']) {

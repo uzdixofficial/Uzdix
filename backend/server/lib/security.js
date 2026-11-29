@@ -51,5 +51,7 @@ export function createRateLimiter() {
       buckets.set(key, bucket);
     },
     clear: (key) => buckets.delete(key),
+    /** Seconds until the current window for this key ends. */
+    retryAfter: (key) => Math.max(1, Math.ceil(((current(key)?.reset ?? Date.now()) - Date.now()) / 1000)),
   };
 }
