@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Uzdix — هوديز بتصميم بسيط وخامة مريحة. Wear your identity. الدفع عند الاستلام.">
+  <title>Uzdix — Wear Your Identity</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view" data-i18n="skip">تخطي إلى المحتوى</a>
+
+  <header class="topbar" data-behind>
+    <div class="topbar-inner">
+      <button type="button" id="menu-button" class="icon-btn" aria-controls="sidebar" aria-expanded="false" data-i18n-label="menu" data-icon="menu"></button>
+      <a class="brand" href="#/"><img src="/assets/images/logo.svg" alt="" width="36" height="36"><span lang="en">Uzdix</span></a>
+      <div class="topbar-actions">
+        <button type="button" id="theme-button" class="icon-btn" data-i18n-label="theme"></button>
+        <a id="favorites-link" class="icon-btn" href="#/favorites" data-nav="favorites"><span data-icon="heart"></span><span id="favorites-count" class="count" hidden>0</span></a>
+        <a id="cart-link" class="icon-btn" href="#/cart" data-nav="cart"><span data-icon="bag"></span><span id="cart-count" class="count" hidden>0</span></a>
+      </div>
+    </div>
+  </header>
+  <p id="announcement" class="announcement" data-behind hidden></p>
+
+  <div id="overlay" class="overlay"></div>
+  <aside id="sidebar" class="sidebar" inert aria-label="Uzdix">
+    <div class="sidebar-head">
+      <a class="brand" href="#/"><img src="/assets/images/logo.svg" alt="" width="44" height="44"><span lang="en">Uzdix</span></a>
+      <button type="button" id="sidebar-close" class="icon-btn" data-i18n-label="closeMenu" data-icon="close"></button>
+    </div>
+    <nav>
+      <a href="#/" data-nav="home"><span data-icon="home"></span><span data-i18n="home">الرئيسية</span></a>
+      <a href="#/products" data-nav="products"><span data-icon="shirt"></span><span data-i18n="products">المنتجات</span></a>
+      <a href="#/offers" data-nav="offers"><span data-icon="tag"></span><span data-i18n="offers">العروض</span></a>
+      <a href="#/track" data-nav="track"><span data-icon="truck"></span><span data-i18n="track">تتبع الطلب</span></a>
+      <a href="#/support" data-nav="support"><span data-icon="chat"></span><span data-i18n="support">خدمة العملاء</span><span id="support-unread" class="count" hidden></span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <button type="button" id="language-button" class="btn btn-quiet btn-block"><span data-icon="globe"></span><span data-i18n="language">English</span></button>
+      <p class="slogan" lang="en" dir="ltr">WEAR YOUR IDENTITY</p>
+    </div>
+  </aside>
+
+  <main id="view" tabindex="-1" data-behind></main>
+
+  <footer class="footer" data-behind>
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="#/"><img src="/assets/images/logo.svg" alt="Uzdix" width="56" height="56"><span lang="en">Uzdix</span></a>
+        <p class="slogan" lang="en" dir="ltr">WEAR YOUR IDENTITY</p>
+      </div>
+      <nav>
+        <h2 data-i18n="usefulLinks">روابط مفيدة</h2>
+        <a href="#/products" data-i18n="products">المنتجات</a>
+        <a href="#/offers" data-i18n="offers">العروض</a>
+        <a href="#/track" data-i18n="track">تتبع الطلب</a>
+        <a href="#/support" data-i18n="support">خدمة العملاء</a>
+      </nav>
+      <nav>
+        <h2 data-i18n="info">معلومات</h2>
+        <a href="#/page/about" data-i18n="pageAbout">مين إحنا</a>
+        <a href="#/page/shipping" data-i18n="pageShipping">الشحن والتوصيل</a>
+        <a href="#/page/returns" data-i18n="pageReturns">الاستبدال والاسترجاع</a>
+        <a href="#/page/privacy" data-i18n="pagePrivacy">الخصوصية</a>
+      </nav>
+      <div>
+        <h2 data-i18n="contact">تواصل معنا</h2>
+        <ul id="contact-list"></ul>
+      </div>
+      <div>
+        <h2 data-i18n="follow">تابعنا</h2>
+        <div id="social-list" class="socials"></div>
+      </div>
+    </div>
+    <div class="container footer-end">
+      <p>© <span id="year"></span> Uzdix. <span data-i18n="rights">كل الحقوق محفوظة</span></p>
+      <a href="/admin/login" data-i18n="adminLogin">دخول الإدارة</a>
+    </div>
+  </footer>
+  <noscript><p class="state">هذا الموقع يحتاج تفعيل JavaScript.</p></noscript>
+</body>
+</html>

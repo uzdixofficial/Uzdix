@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>لوحة التحكم — Uzdix</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme-init.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/admin/assets/admin.css">
+  <script type="module" src="/admin/assets/admin.js"></script>
+</head>
+<body class="admin">
+  <div class="shell">
+    <div class="overlay" id="admin-overlay"></div>
+    <aside class="dash-nav" id="dash-nav">
+      <a class="brand" href="#/overview"><img src="/assets/images/logo.svg" alt="" width="40" height="40"><span>Uzdix</span></a>
+      <nav id="menu"></nav>
+      <a class="to-store" href="/" target="_blank" rel="noopener">فتح المتجر</a>
+    </aside>
+    <div class="dash-main">
+      <header class="dash-top">
+        <button type="button" class="icon-btn" id="nav-toggle" aria-label="القائمة" aria-controls="dash-nav" aria-expanded="false"></button>
+        <div class="who-am-i"><strong id="me-name"></strong><span class="muted" id="me-role"></span></div>
+        <button type="button" class="icon-btn" id="theme-button" aria-label="تبديل المظهر"></button>
+        <button type="button" class="btn btn-quiet btn-small" id="logout">تسجيل الخروج</button>
+      </header>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+</body>
+</html>

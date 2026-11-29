@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>دخول الإدارة — Uzdix</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme-init.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/login.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body>
+  <main>
+    <form class="panel" novalidate>
+      <img src="/assets/images/logo.svg" alt="Uzdix" width="72" height="72">
+      <h1>دخول الإدارة</h1>
+      <p class="muted">للمؤسس والمشرفين فقط</p>
+      <label class="field"><span>اسم المستخدم</span><input name="username" autocomplete="username" dir="ltr" required autofocus></label>
+      <label class="field"><span>كلمة المرور</span><input name="password" type="password" autocomplete="current-password" dir="ltr" required></label>
+      <label class="field" data-otp hidden><span>رمز التحقق (من تطبيق المصادقة أو رمز طوارئ)</span><input name="otp" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="20"></label>
+      <p class="form-error" role="alert"></p>
+      <button class="btn btn-large btn-block" type="submit">تسجيل الدخول</button>
+      <a href="/">العودة للمتجر</a>
+    </form>
+  </main>
+</body>
+</html>

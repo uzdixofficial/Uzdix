@@ -1,0 +1,6 @@
+html[lang="en"] main { direction: rtl; }
+main { min-height: 100dvh; display: grid; place-items: center; padding: 1rem; }
+form { width: min(420px, 100%); text-align: center; box-shadow: var(--lift); }
+form img { margin: 0 auto 1rem; }
+form .field { text-align: start; }
+form > a { display: inline-block; margin-top: 1rem; color: var(--muted); }
