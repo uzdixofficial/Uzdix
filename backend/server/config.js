@@ -10,7 +10,7 @@ export function loadConfig(overrides = {}) {
   const dataDir = overrides.dataDir ?? process.env.DATA_DIR ?? path.join(BACKEND_DIR, 'data');
   return {
     port: Number(process.env.PORT ?? 3000),
-    host: process.env.HOST ?? '127.0.0.1',
+    host: process.env.HOST ?? '0.0.0.0',
     dataDir,
     uploadDir: path.join(dataDir, 'uploads'),
     publicDir: path.join(FRONTEND_DIR, 'public'),
