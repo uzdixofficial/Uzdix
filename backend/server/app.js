@@ -65,6 +65,10 @@ export function createApp(overrides = {}) {
       authorize(user, req, route.options.auth);
     }
     const body = mutating && req.method !== 'DELETE' ? await readJson(req, route.options.bodyLimit ?? 64 * 1024) : {};
+    if (route.options.auth) {
+      user = sessions.read(req);
+      authorize(user, req, route.options.auth);
+    }
     const result = await route.handler({ req, res, body, user, ip: clientIp(config, req), params: route.params, query: url.searchParams });
     sendJson(res, 200, result);
   }
